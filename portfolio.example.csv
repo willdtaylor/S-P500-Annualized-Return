@@ -1,0 +1,5 @@
+ticker,shares,avg_price,monthly_amount,follows,price_today,beta,extra_volatility
+VOO,10,500,500,us_stocks,600,1,0
+VXUS,20,60,200,us_stocks,75,1,0.10
+BND,15,72,100,us_bonds,74,,
+VMFXX,1000,1,50,cash,1,,
