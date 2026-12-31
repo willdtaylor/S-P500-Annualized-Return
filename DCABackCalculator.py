@@ -1,3 +1,14 @@
+"""Back-calculate a past DCA (dollar-cost averaging) investment in one fund.
+
+Buys a fixed dollar amount on a regular schedule at Yahoo's historical prices, then
+plots the value over time, split into the money put in and the gains.
+
+Set the amount, ticker, dates and frequency below, then run the script. It needs an
+internet connection and shows one chart; nothing is saved.
+
+Known limit: a purchase date that falls on a market holiday is skipped. With the
+settings below that is 23 of the 203 Mondays.
+"""
 import yfinance as yf
 import matplotlib.pyplot as plt
 from datetime import date, datetime
@@ -5,13 +16,31 @@ import pandas as pd
 import numpy as np
 
 # Define the amount to invest at each DCA interval
-investment_amount = 500
-ticker = "VOO"
+investment_amount = 500    # dollars per purchase
+ticker = "VOO"             # fund to buy
 start_date = "2022-01-01"
-end_date = "2025-11-20"
-freq = "W-MON"
+end_date = "2025-11-20"    # not included
+freq = "W-MON"             # every Monday
 
 def get_dca_purchases(ticker,start_date,end_date,freq):
+    """Get the closing price on each purchase date.
+
+    Parameters
+    ----------
+    ticker : str
+        Yahoo ticker, e.g. "VOO".
+    start_date, end_date : str
+        Period as "YYYY-MM-DD". Yahoo leaves out end_date itself.
+    freq : str
+        pandas frequency of the purchases, e.g. "W-MON" for every Monday.
+
+    Returns
+    -------
+    pandas.Series
+        Closing prices adjusted for dividends and splits, indexed by date. A purchase
+        date with no trading (a market holiday) is left out, so that purchase is
+        skipped, not moved to the next day.
+    """
     tick = yf.Ticker(ticker).history(start=start_date, end=end_date,auto_adjust=True)
     
     # Select out dates purchases performed for DCA (Dollar-Cost Averaging)
@@ -32,7 +61,7 @@ cumulative_shares = shares_purchased.cumsum()
 
 # Convert the cumulative shares to the total value of the investment over time
 iv = cumulative_shares * voo_dca
-#Calculate total contribution over time
+# Calculate total contribution over time (tip), then the gain on top of it (tig, not plotted)
 tip = np.linspace(investment_amount, iv.shape[0] * investment_amount, iv.shape[0])
 tig = iv - tip
 

@@ -1,0 +1,7 @@
+# Your own holdings and the results made from them stay on your computer
+portfolio.csv
+portfolio_forecast.png
+portfolio_scenarios.csv
+
+__pycache__/
+.pytest_cache/
